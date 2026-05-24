@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>东莞理工学院莞城校区 | 大学物理实验 - 驻波法声速测量</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="school">东莞理工学院莞城校区 | 大学物理实验</p>
+        <h1>驻波法声速测量互动仿真实验</h1>
+        <p class="subtitle">SV-DH-3A 声速测试架 + SVX-5 信号源 + 数字示波器</p>
+      </div>
+      <dl class="course-info" aria-label="实验报告基础信息">
+        <div><dt>实验室</dt><dd>306</dd></div>
+        <div><dt>指导教师</dt><dd>周忠诚</dd></div>
+        <div><dt>实验方法</dt><dd>驻波法（共振干涉法）</dd></div>
+      </dl>
+    </header>
+
+    <section class="principle-strip" aria-label="实验原理">
+      <article>
+        <strong>实验原理</strong>
+        <span>S1 发出声波，S2 反射形成驻波；相邻两次声压振幅极大值距离为 λ/2。</span>
+      </article>
+      <article>
+        <strong>数据处理</strong>
+        <span>记录 12 组极大位置 L₁~L₁₂，最小二乘拟合 y = kx + b，λ = 2k，v = λf。</span>
+      </article>
+      <article>
+        <strong>理论声速</strong>
+        <span>v₀ = 331.5 × √(1 + t / 273.15)，t 为室温。</span>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <section class="bench-panel" aria-label="仪器与接线区">
+        <div class="panel-head">
+          <div>
+            <p class="caption">实验台</p>
+            <h2>三台仪器与标准接线</h2>
+          </div>
+          <div class="status-pill" id="connectionStatus">等待接线</div>
+        </div>
+
+        <div class="lab-board" id="labBoard">
+          <canvas id="wireCanvas" class="wire-canvas" aria-hidden="true"></canvas>
+
+          <div class="instrument-grid">
+            <article class="instrument source" id="sourceDevice">
+              <div class="instrument-title">
+                <span>SVX-5</span>
+                <div>
+                  <h3>综合声速测定仪信号源</h3>
+                  <p>25.00 kHz - 45.00 kHz</p>
+                </div>
+              </div>
+
+              <div class="seven-seg">
+                <span>FREQ / kHz</span>
+                <output id="frequencyDisplay">37.00</output>
+              </div>
+
+              <div class="mode-row" role="group" aria-label="信号模式">
+                <button class="mode-button active" type="button" data-mode="continuous">连续波</button>
+                <button class="mode-button" type="button" data-mode="pulse">脉冲波</button>
+              </div>
+
+              <div class="control-block">
+                <label for="frequencyRange">频率微调</label>
+                <input id="frequencyRange" type="range" min="25" max="45" step="0.01" value="37">
+                <div class="step-row">
+                  <button type="button" data-freq-step="-1">-1</button>
+                  <button type="button" data-freq-step="-0.1">-0.1</button>
+                  <button type="button" data-freq-step="-0.01">-0.01</button>
+                  <button type="button" data-freq-step="0.01">+0.01</button>
+                  <button type="button" data-freq-step="0.1">+0.1</button>
+                  <button type="button" data-freq-step="1">+1</button>
+                </div>
+              </div>
+
+              <div class="knob-row">
+                <label class="mini-control" for="txLevel">
+                  <span>发射强度</span>
+                  <input id="txLevel" type="range" min="1" max="10" step="0.5" value="6">
+                </label>
+                <label class="mini-control" for="rxGain">
+                  <span>接收增益</span>
+                  <input id="rxGain" type="range" min="1" max="10" step="0.5" value="6">
+                </label>
+              </div>
+
+              <button class="power-button" id="sourcePower" type="button" aria-pressed="false">
+                <span></span>信号源电源 <b>OFF</b>
+              </button>
+
+              <div class="ports">
+                <button class="port" type="button" data-port="source-s1">S1 发射</button>
+                <button class="port" type="button" data-port="source-s2">S2 接收</button>
+                <button class="port" type="button" data-port="source-y1">Y1 发射波形</button>
+                <button class="port" type="button" data-port="source-y2">Y2 接收波形</button>
+              </div>
+            </article>
+
+            <article class="instrument rack" id="rackDevice">
+              <div class="instrument-title">
+                <span>SV-DH-3A</span>
+                <div>
+                  <h3>声速测试仪</h3>
+                  <p>S1 发射换能器 / S2 接收换能器</p>
+                </div>
+              </div>
+
+              <div class="digital-ruler">
+                <span>数显尺 L / mm</span>
+                <output id="distanceDisplay">50.0</output>
+              </div>
+
+              <div class="rack-rail" id="rackRail" aria-label="声速测试架导轨">
+                <div class="rail-line"></div>
+                <div class="transducer fixed">
+                  <i></i>
+                  <strong>S1 发射</strong>
+                </div>
+                <button class="transducer moving" id="s2Handle" type="button" aria-label="拖动 S2 接收换能器">
+                  <i></i>
+                  <strong>S2 接收</strong>
+                </button>
+              </div>
+
+              <div class="scale">
+                <span>50</span><span>100</span><span>150</span><span>200</span><span>250</span><span>280 mm</span>
+              </div>
+
+              <div class="control-block">
+                <label for="distanceRange">单向移动 S2（50-280 mm）</label>
+                <input id="distanceRange" type="range" min="50" max="280" step="0.1" value="50">
+                <div class="step-row move-row">
+                  <button type="button" data-move-step="0.1">+0.1 mm</button>
+                  <button type="button" data-move-step="0.5">+0.5 mm</button>
+                  <button type="button" data-move-step="1">+1 mm</button>
+                  <button type="button" id="nextPeak">移至下个极大</button>
+                  <button type="button" id="resetRun">重新开始</button>
+                </div>
+              </div>
+
+              <div class="peak-panel">
+                <div>
+                  <span>CH2 相对振幅</span>
+                  <strong id="amplitudeReadout">0.00</strong>
+                </div>
+                <meter id="amplitudeMeter" min="0" max="1" value="0"></meter>
+                <p id="peakHint">请完成接线并打开仪器。</p>
+              </div>
+
+              <div class="ports rack-ports">
+                <button class="port" type="button" data-port="rack-s1">测试架 S1</button>
+                <button class="port" type="button" data-port="rack-s2">测试架 S2</button>
+              </div>
+            </article>
+
+            <article class="instrument scope" id="scopeDevice">
+              <div class="instrument-title">
+                <span>OSC</span>
+                <div>
+                  <h3>数字示波器</h3>
+                  <p>CH1 发射波形 / CH2 接收波形</p>
+                </div>
+              </div>
+
+              <div class="scope-screen">
+                <canvas id="scopeCanvas" width="620" height="360" aria-label="示波器实时波形"></canvas>
+                <div class="screen-badge" id="scopeBadge">POWER OFF</div>
+              </div>
+
+              <div class="scope-readout">
+                <span>CH1：Y1 发射参考</span>
+                <span>CH2：Y2 接收波形</span>
+              </div>
+
+              <button class="power-button" id="scopePower" type="button" aria-pressed="false">
+                <span></span>示波器电源 <b>OFF</b>
+              </button>
+
+              <div class="ports scope-ports">
+                <button class="port" type="button" data-port="scope-ch1">CH1</button>
+                <button class="port" type="button" data-port="scope-ch2">CH2</button>
+              </div>
+            </article>
+          </div>
+
+          <section class="wiring-panel" aria-label="接线操作区">
+            <div>
+              <h3>接线区</h3>
+              <p>从一个接口按住拖到另一接口，靠近时自动吸附。漏接或错接时实验锁定。</p>
+              <small>标准接线：信号源S1→测试架S1；信号源Y1→示波器CH1；测试架S2→信号源S2；信号源Y2→示波器CH2。</small>
+            </div>
+            <div class="wiring-actions">
+              <button id="clearWires" type="button">清空接线</button>
+            </div>
+            <ol class="wire-list" id="wireList" aria-live="polite"></ol>
+          </section>
+        </div>
+      </section>
+
+      <aside class="data-panel" aria-label="数据记录与拟合结果">
+        <div class="panel-head">
+          <div>
+            <p class="caption">实验报告数据</p>
+            <h2>12 组极大位置记录</h2>
+          </div>
+          <button class="plain-button" id="clearData" type="button">清空数据</button>
+        </div>
+
+        <label class="temperature-field" for="temperatureInput">
+          <span>室温 t / ℃</span>
+          <input id="temperatureInput" type="number" min="0" max="40" step="0.1" value="25.0">
+        </label>
+
+        <div class="metrics">
+          <div><span>频率 f</span><strong id="frequencyMetric">37.00 kHz</strong></div>
+          <div><span>S2 位置 L</span><strong id="distanceMetric">50.0 mm</strong></div>
+          <div><span>谐振状态</span><strong id="resonanceMetric">待调谐</strong></div>
+          <div><span>理论声速 v₀</span><strong id="theoryMetric">346.37 m/s</strong></div>
+          <div><span>拟合斜率 k</span><strong id="slopeMetric">-- mm</strong></div>
+          <div><span>波长 λ</span><strong id="lambdaMetric">-- mm</strong></div>
+          <div><span>测量声速 v</span><strong id="speedMetric">-- m/s</strong></div>
+          <div><span>相对误差</span><strong id="errorMetric">-- %</strong></div>
+          <div><span>简化不确定度 u(v)</span><strong id="uncertaintyMetric">-- m/s</strong></div>
+        </div>
+
+        <p class="feedback" id="feedbackText">请按标准接线，打开信号源和示波器，保持连续波模式。</p>
+
+        <button class="record-button" id="recordButton" type="button">记录当前振幅最大位置</button>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>数据项 / x</th>
+                <th>位置 Lᵢ / mm</th>
+                <th>峰值序号</th>
+                <th>CH2 振幅</th>
+              </tr>
+            </thead>
+            <tbody id="recordBody"></tbody>
+          </table>
+        </div>
+
+        <section class="fit-card">
+          <h3>最小二乘拟合结果</h3>
+          <p id="fitFormula">录满 12 组数据后自动拟合：L = kx + b。</p>
+          <canvas id="fitCanvas" width="520" height="260" aria-label="拟合图像"></canvas>
+        </section>
+
+        <section class="report-card">
+          <div class="report-head">
+            <h3>可复制实验报告表格</h3>
+            <button class="plain-button" id="copyReport" type="button">复制</button>
+          </div>
+          <textarea id="reportOutput" readonly aria-label="实验报告数据表格"></textarea>
+        </section>
+      </aside>
+    </section>
+
+    <section class="flow-panel" aria-label="实验流程">
+      <h2>实验流程锁定：驻波法（共振干涉法）</h2>
+      <ol>
+        <li id="stepWiring"><span>1</span>按 SV-DH/SVX 标准线路完成连接，错误接线时无法实验。</li>
+        <li id="stepPower"><span>2</span>打开信号源和示波器，选择连续波；脉冲模式禁用驻波法。</li>
+        <li id="stepTune"><span>3</span>逐位调节频率至 37±3 kHz，使 CH2 波形振幅骤增并达到谐振区。</li>
+        <li id="stepMove"><span>4</span>仅沿一个方向移动 S2，观察 CH2 振幅，依次寻找相邻极大点。</li>
+        <li id="stepRecord"><span>5</span>连续记录 12 组极大位置 L₁~L₁₂。</li>
+        <li id="stepFit"><span>6</span>以序号 x 为横坐标、位置 L 为纵坐标拟合 L = kx + b，求 λ = 2k 与 v = λf。</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="script.js" charset="UTF-8"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 实验参考资料（含版权，不上传）
+*.pdf
+*.doc
+*.docx
+*.zip
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# Claude Code 工作文件
+.claude/
+memory/
